@@ -1,0 +1,28 @@
+
+# Backend
+careertrack_bk/target/
+careertrack_bk/uploads/
+careertrack_bk/*.log
+
+# Frontend
+careertrack_ft/careertrack-frontend/node_modules/
+careertrack_ft/careertrack-frontend/dist/
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+
+# IDE and workspace
+.classpath
+.project
+.settings/
+.idea/
+.vscode/
+**/.metadata/
+
+# OS
+.DS_Store
+Thumbs.db
