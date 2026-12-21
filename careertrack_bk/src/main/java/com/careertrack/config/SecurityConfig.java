@@ -1,11 +1,14 @@
 
 package com.careertrack.config;
 
+import java.util.Arrays;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -15,14 +18,16 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-import org.springframework.http.HttpStatus;
-import org.springframework.security.web.AuthenticationEntryPoint;
+
 import com.careertrack.security.JwtAuthenticationFilter;
 
 @Configuration
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
+
+    @Value("${FRONTEND_URL:http://localhost:5173}")
+    private String frontendUrls;
 
     public SecurityConfig(
             JwtAuthenticationFilter jwtAuthenticationFilter) {
@@ -34,8 +39,13 @@ public class SecurityConfig {
 
         CorsConfiguration configuration = new CorsConfiguration();
 
-        configuration.setAllowedOrigins(
-                List.of("http://localhost:5173"));
+        List<String> allowedOrigins = Arrays.stream(
+                frontendUrls.split(","))
+                .map(String::trim)
+                .filter(origin -> !origin.isEmpty())
+                .toList();
+
+        configuration.setAllowedOrigins(allowedOrigins);
 
         configuration.setAllowedMethods(
                 List.of(
@@ -76,16 +86,16 @@ public class SecurityConfig {
             .sessionManagement(session -> session
                     .sessionCreationPolicy(
                             SessionCreationPolicy.STATELESS))
-            
+
             .exceptionHandling(exception -> exception
-            	    .authenticationEntryPoint((request, response, authException) -> {
-            	        response.setStatus(HttpStatus.UNAUTHORIZED.value());
-            	        response.setContentType("application/json");
-            	        response.getWriter().write(
-            	            "{\"message\":\"Authentication required\"}"
-            	        );
-            	    })
-            	)
+                    .authenticationEntryPoint((request, response, authException) -> {
+                        response.setStatus(HttpStatus.UNAUTHORIZED.value());
+                        response.setContentType("application/json");
+                        response.getWriter().write(
+                                "{\"message\":\"Authentication required\"}"
+                        );
+                    })
+            )
 
             .authorizeHttpRequests(auth -> auth
 
