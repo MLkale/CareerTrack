@@ -1,0 +1,7 @@
+target
+uploads
+.git
+*.log
+.env
+.env.*
+!.env.example
