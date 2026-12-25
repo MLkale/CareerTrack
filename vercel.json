@@ -3,6 +3,7 @@
   "services": {
     "frontend": {
       "root": "careertrack_ft/careertrack-frontend",
+      "framework": "vite",
       "rewrites": [
         {
           "source": "/(.*)",
